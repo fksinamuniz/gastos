@@ -90,6 +90,15 @@
             return classes.filter(Boolean).join(' ');
         }
 
+        const monthNames = [
+          "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+          "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+
+        function formatCurrency(value) {
+          return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
         function StatCard({ title, value, icon, color, subtitle }) {
           return (
             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
@@ -98,7 +107,7 @@
                 <div className="p-2 bg-slate-50 rounded-lg">{icon}</div>
               </div>
               <div className={cn("text-2xl font-bold mb-1", color)}>
-                R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                {formatCurrency(value)}
               </div>
               {subtitle && <p className="text-xs text-slate-400 truncate">Mais caro: {subtitle}</p>}
             </div>
@@ -131,7 +140,6 @@
             if (savedTxs) {
               setTransactions(JSON.parse(savedTxs));
             } else {
-              // Create some initial sample data
               const now = new Date();
               const initial = [
                 { id: '1', date: dateFns.format(now, 'yyyy-MM-dd'), description: 'Supermercado', amount: 450.50, type: 'expense', categoryId: '1', memberId: 'm1' },
@@ -227,7 +235,7 @@
               const data = [];
               for (let i = 5; i >= 0; i--) {
                   const date = dateFns.subMonths(currentDate, i);
-                  const label = dateFns.format(date, 'MMM/yy', { locale: dateFns.locales.ptBR });
+                  const label = `${monthNames[date.getMonth()]}/${date.getFullYear().toString().substr(-2)}`;
                   
                   const monthTxs = transactions.filter(t => dateFns.isSameMonth(new Date(t.date + 'T12:00:00'), date));
                   const inc = monthTxs.filter(t => t.type === 'income').reduce((s,t) => s + t.amount, 0);
@@ -304,7 +312,7 @@
                       <Icon name="ChevronLeft" size={20} />
                     </button>
                     <div className="px-4 font-semibold text-slate-700 min-w-[140px] text-center capitalize">
-                      {dateFns.format(currentDate, 'MMMM yyyy', { locale: dateFns.locales.ptBR })}
+                      {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
                     </div>
                     <button 
                       onClick={() => setCurrentDate(dateFns.addMonths(currentDate, 1))}
